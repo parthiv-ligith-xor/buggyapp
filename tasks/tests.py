@@ -55,6 +55,12 @@ class TaskBoardTests(TestCase):
         self.assertIn(self.done_task, context["tasks"])
         self.assertNotIn(self.open_task, context["tasks"])
 
+    def test_open_status_filter_shows_only_open_tasks(self):
+        context = self.get_list_context({"status": "open"})
+
+        self.assertIn(self.open_task, context["tasks"])
+        self.assertNotIn(self.done_task, context["tasks"])
+
     def test_high_priority_tasks_appear_first(self):
         context = self.get_list_context()
 
@@ -84,3 +90,31 @@ class TaskBoardTests(TestCase):
         self.open_task.refresh_from_db()
         self.assertTrue(self.open_task.is_done)
         self.assertEqual(response.status_code, 302)
+
+    def test_task_can_be_created_from_form(self):
+        response = self.client.post(
+            reverse("task_create"),
+            {
+                "title": "Ask the printer to explain itself",
+                "description": "It printed a page that says maybe.",
+                "priority": Task.Priority.HIGH,
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], reverse("task_list"))
+        self.assertTrue(
+            Task.objects.filter(
+                title="Ask the printer to explain itself",
+                priority=Task.Priority.HIGH,
+            ).exists()
+        )
+
+    def test_task_can_be_deleted(self):
+        response = self.client.post(
+            reverse("task_delete", args=[self.open_task.pk])
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response["Location"], reverse("task_list"))
+        self.assertFalse(Task.objects.filter(pk=self.open_task.pk).exists())

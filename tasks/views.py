@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -11,17 +12,21 @@ def task_list(request):
     status = request.GET.get("status", "all")
 
     if query:
-        tasks = tasks.filter(title__contains=query)
+        tasks = tasks.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+        )
 
     if status == "done":
-        tasks = tasks.filter(is_done=False)
-    elif status == "open":
         tasks = tasks.filter(is_done=True)
+    elif status == "open":
+        tasks = tasks.filter(is_done=False)
 
     total_count = Task.objects.count()
-    completed_count = Task.objects.filter(is_done=False).count()
+    completed_count = Task.objects.filter(is_done=True).count()
     open_count = total_count - completed_count
-    completion_percent = round(open_count / total_count * 100) if total_count else 100
+    completion_percent = (
+        round(completed_count / total_count * 100) if total_count else 0
+    )
 
     return render(
         request,
