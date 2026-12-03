@@ -1,0 +1,43 @@
+{% extends "tasks/base.html" %}
+{% block title %}Tasks · BuggyBoard{% endblock %}
+{% block content %}
+<h1>My tasks</h1>
+<section class="stats" aria-label="Task totals">
+  <span>Total: <strong>{{ total_count }}</strong></span>
+  <span>Open: <strong>{{ open_count }}</strong></span>
+  <span>Completed: <strong>{{ completed_count }}</strong></span>
+  <span>Completion: <strong>{{ completion_percent }}%</strong></span>
+</section>
+<form method="get">
+  <label>Search <input name="q" value="{{ query }}" placeholder="Find a task"></label>
+  <label>Status
+    <select name="status">
+      <option value="all" {% if status == "all" %}selected{% endif %}>All</option>
+      <option value="open" {% if status == "open" %}selected{% endif %}>Open</option>
+      <option value="done" {% if status == "done" %}selected{% endif %}>Completed</option>
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+</form>
+{% for task in tasks %}
+  <article class="task">
+    <div>
+      <strong class="{% if task.is_done %}done{% endif %}">{{ task.title }}</strong>
+      {% if task.description %}<p>{{ task.description }}</p>{% endif %}
+      <small>{{ task.get_priority_display }} priority</small>
+    </div>
+    <div class="actions">
+      <form class="inline" method="post" action="{% url 'task_toggle' task.pk %}">
+        {% csrf_token %}
+        <button type="submit">{% if task.is_done %}Reopen{% else %}Complete{% endif %}</button>
+      </form>
+      <form class="inline" method="post" action="{% url 'task_delete' task.pk %}">
+        {% csrf_token %}
+        <button type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+{% empty %}
+  <p>No tasks found.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "tasks/base.html" %}
+{% block title %}Add task · BuggyBoard{% endblock %}
+{% block content %}
+<h1>Add a task</h1>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save task</button>
+  <a href="{% url 'task_list' %}">Cancel</a>
+</form>
+{% endblock %}
