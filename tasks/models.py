@@ -14,7 +14,7 @@ class Task(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["priority", "created_at"]
+        ordering = ["-priority", "-created_at"]
 
     def __str__(self):
         return self.title
